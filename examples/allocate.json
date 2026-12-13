@@ -1,0 +1,43 @@
+{
+  "source_kind": "synthetic",
+  "source_ref": "deterministic engineering fixtures",
+  "released_for_analysis": true,
+  "account": {
+    "settled_cash_cents": 500000,
+    "unsettled_cash_cents": 0,
+    "existing_marked_value_cents": 0,
+    "equity_cents": 500000,
+    "cash_floor_cents": 50000,
+    "deployment_cap_cents": 450000,
+    "existing_deployed_cents": 0,
+    "loss_budget_cents": 150000,
+    "existing_risk_cents": 0
+  },
+  "candidates": [
+    {
+      "id": "A",
+      "group": "stocks",
+      "price_cents": 100000,
+      "max_units": 5,
+      "entry_fee_per_unit_cents": 10,
+      "fixed_entry_fee_cents": 50,
+      "fixed_roundtrip_fee_cents": 100,
+      "loss_per_unit_cents": 25000,
+      "unit_net_gain_before_fixed_fee_cents": 5000
+    },
+    {
+      "id": "B",
+      "group": "stocks",
+      "price_cents": 60000,
+      "max_units": 8,
+      "entry_fee_per_unit_cents": 10,
+      "fixed_entry_fee_cents": 50,
+      "fixed_roundtrip_fee_cents": 100,
+      "loss_per_unit_cents": 15000,
+      "unit_net_gain_before_fixed_fee_cents": 2900
+    }
+  ],
+  "group_remaining_caps_cents": {
+    "stocks": 400000
+  }
+}

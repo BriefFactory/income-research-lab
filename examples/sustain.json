@@ -1,0 +1,127 @@
+{
+  "source_kind": "synthetic",
+  "source_ref": "deterministic engineering fixtures",
+  "released_for_analysis": true,
+  "config": {
+    "starting_cash_cents": 500000,
+    "cash_floor_cents": 50000,
+    "deployment_cap_cents": 450000,
+    "drawdown_limit_cents": 150000,
+    "withdrawal_cents": 10000,
+    "withdrawal_fee_cents": 100,
+    "months": 12,
+    "sessions_per_month": 21,
+    "bank_delay_sessions": 2,
+    "paths": 1000,
+    "seed": 42,
+    "block_episodes": 2,
+    "extra_trade_cost_cents": 0,
+    "eligible_gain_basis": "NET_EPISODE_CASH_GAIN"
+  },
+  "episodes": [
+    {
+      "id": "episode-0",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        2000,
+        4000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-01T10:00:00Z",
+      "exit_at": "2024-01-03T16:00:00Z"
+    },
+    {
+      "id": "episode-1",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        -1250,
+        -2500
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-04T10:00:00Z",
+      "exit_at": "2024-01-06T16:00:00Z"
+    },
+    {
+      "id": "episode-2",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        1000,
+        2000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-07T10:00:00Z",
+      "exit_at": "2024-01-09T16:00:00Z"
+    },
+    {
+      "id": "episode-3",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        -2000,
+        -4000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-10T10:00:00Z",
+      "exit_at": "2024-01-12T16:00:00Z"
+    },
+    {
+      "id": "episode-4",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        2500,
+        5000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-13T10:00:00Z",
+      "exit_at": "2024-01-15T16:00:00Z"
+    },
+    {
+      "id": "episode-5",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        1500,
+        3000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-16T10:00:00Z",
+      "exit_at": "2024-01-18T16:00:00Z"
+    },
+    {
+      "id": "episode-6",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        -500,
+        -1000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-19T10:00:00Z",
+      "exit_at": "2024-01-21T16:00:00Z"
+    },
+    {
+      "id": "episode-7",
+      "capital_cents": 200000,
+      "mark_pnl_cents": [
+        -100,
+        3000,
+        6000
+      ],
+      "settlement_lag_sessions": 1,
+      "costs_included": true,
+      "entry_at": "2024-01-22T10:00:00Z",
+      "exit_at": "2024-01-24T16:00:00Z"
+    }
+  ]
+}
