@@ -21,8 +21,13 @@ def integer(value, name, minimum=0, maximum=10**10):
 
 
 def finite(value, name):
-    require(type(value) in (float, int) and math.isfinite(value), f"Invalid finite {name}")
-    return float(value)
+    require(type(value) in (float, int), f"Invalid finite {name}")
+    try:
+        number = float(value)
+    except OverflowError:
+        raise ValueError(f"Invalid finite {name}") from None
+    require(math.isfinite(number), f"Invalid finite {name}")
+    return number
 
 
 def money(value, name, minimum=0, maximum=10**10):
@@ -45,6 +50,7 @@ def json_exact(value):
 
 
 def clock(value):
+    require(type(value) is str and len(value) <= 128, 'Timestamp must be bounded text')
     parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
     require(parsed.tzinfo is not None, 'Timestamp requires timezone')
     return parsed.astimezone(timezone.utc)
@@ -64,6 +70,22 @@ def bounded_bytes(path):
         raw = source.read(32*1024*1024+1)
     require(len(raw) <= 32*1024*1024, 'Input exceeds 32MiB')
     return raw
+
+
+def read_json_object(raw):
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            require(key not in result, f'Duplicate JSON key: {key}')
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f'Nonfinite JSON constant: {value}')
+
+    data = json.loads(raw, object_pairs_hook=unique_keys, parse_constant=reject_constant)
+    require(isinstance(data, dict), 'JSON root must be an object')
+    return data
 
 
 def select_trades(data):
@@ -493,7 +515,7 @@ def inspect_release(data):
             'Unsupported release role')
     raw = bounded_bytes(data['path'])
     require(hashlib.sha256(raw).hexdigest() == data['sha256'], 'Released export hash mismatch')
-    book = json.loads(raw)
+    book = read_json_object(raw)
     actual = {key: len(book[key]) for key in ('daily', 'trades')}
     require(actual['daily'] == data['schema']['daily_records'] and
             actual['trades'] == data['schema']['trade_records'], 'Released row count mismatch')
@@ -518,13 +540,14 @@ def main():
     try:
         require(not args.output.exists(), 'Output already exists; choose a new report path')
         raw = bounded_bytes(args.input)
-        data = json.loads(raw)
+        data = read_json_object(raw)
         result = {'select': select_trades, 'allocate': allocate, 'sustain': sustain,
                   'inspect-release': inspect_release}[args.command](data)
         result['input_sha256'] = hashlib.sha256(raw).hexdigest()
         result['code_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        payload = json.dumps(result, indent=2, allow_nan=False, default=json_exact)
         with args.output.open('x', encoding='utf-8') as handle:
-            json.dump(result, handle, indent=2, allow_nan=False, default=json_exact)
+            handle.write(payload)
         print(json.dumps(dict(output=str(args.output.resolve()), engine=result['engine'],
                               source_kind=result['source_kind'])))
     except (ValueError, KeyError, TypeError, OSError) as exc:

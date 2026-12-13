@@ -21,8 +21,13 @@ def integer(value, name, minimum=0, maximum=10**10):
 
 
 def finite(value, name):
-    require(type(value) in (float, int) and math.isfinite(value), f"Invalid finite {name}")
-    return float(value)
+    require(type(value) in (float, int), f"Invalid finite {name}")
+    try:
+        number = float(value)
+    except OverflowError:
+        raise ValueError(f"Invalid finite {name}") from None
+    require(math.isfinite(number), f"Invalid finite {name}")
+    return number
 
 
 def money(value, name, minimum=0, maximum=10**10):
@@ -45,6 +50,7 @@ def json_exact(value):
 
 
 def clock(value):
+    require(type(value) is str and len(value) <= 128, 'Timestamp must be bounded text')
     parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
     require(parsed.tzinfo is not None, 'Timestamp requires timezone')
     return parsed.astimezone(timezone.utc)

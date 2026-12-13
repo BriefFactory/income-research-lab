@@ -346,5 +346,30 @@ class SustainabilityTests(unittest.TestCase):
         self.assertGreater(len({r['net_including_withdrawals_cents'] for r in iid['path_results']}), 1)
 
 
+class BoundaryReview(unittest.TestCase):
+    def test_malformed_clocks_and_overflow_are_validation_errors(self):
+        import income_lab as tool
+        for value in (None, 42, {}, []):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                tool.clock(value)
+        with self.assertRaises(ValueError):
+            tool.finite(10**400, "feature")
+
+
+class TraceBoundaryReview(unittest.TestCase):
+    def test_trace_cli_refuses_duplicate_keys_before_output(self):
+        import subprocess,sys
+        root=Path(__file__).resolve().parent
+        for entry in (root/"income_lab.py",root/"releases/income_lab_trace_20261209.py"):
+            with self.subTest(entry=entry.name), tempfile.TemporaryDirectory() as tmp:
+                source=Path(tmp)/"input.json";output=Path(tmp)/"output.json"
+                source.write_text('{"source_kind":"synthetic","source_kind":"exposed_development"}')
+                result=subprocess.run([sys.executable,"-B",str(entry),"sustain","--input",str(source),"--output",str(output)],capture_output=True,text=True,timeout=20)
+                self.assertEqual(result.returncode,2)
+                self.assertIn("Duplicate JSON key",result.stderr)
+                self.assertFalse(output.exists())
+
+
 if __name__ == '__main__':
     unittest.main()
+

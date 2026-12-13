@@ -201,3 +201,7 @@ sequence risk, settlement, withdrawal policy and Monte Carlo uncertainty.
 ## Verify a traced timeline
 
 Run `python check_trace_release.py` inside the project environment. The check compares the baseline with the versioned trace tool and verifies exact cash conservation across entry, settlement, and withdrawal events.
+
+## Reviewed public copy
+
+The public baseline and trace entry points reject duplicate JSON keys and malformed timestamp types before computing or writing a report. Oversized integer features become validation errors. The trace copy now uses the same CLI boundary as the baseline; its dated filename describes its origin, not an unchanged historical hash. Original private study tools and their receipts remain separate and unchanged.
