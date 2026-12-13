@@ -63,6 +63,37 @@ def sustainability_fixture(pnl=1000):
 
 
 class TemporalTests(unittest.TestCase):
+    def test_invalid_json_is_rejected_without_creating_a_report(self):
+        cases = [
+            ('[]', 'JSON root must be an object'),
+            ('{"cash": 1, "cash": 2}', 'Duplicate JSON key'),
+            ('{"nested": {"cash": 1, "cash": 2}}', 'Duplicate JSON key'),
+            ('{"cash": NaN}', 'Nonfinite JSON constant'),
+            ('{"cash": Infinity}', 'Nonfinite JSON constant'),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'input.json'
+            report = Path(temp) / 'report.json'
+            argv = ['income_lab.py', 'select', '--input', str(source), '--output', str(report)]
+            for raw, message in cases:
+                with self.subTest(raw=raw):
+                    source.write_text(raw, encoding='utf-8')
+                    with patch('sys.argv', argv), contextlib.redirect_stderr(io.StringIO()) as errors:
+                        self.assertEqual(main(), 2)
+                    self.assertIn(message, errors.getvalue())
+                    self.assertFalse(report.exists())
+
+    def test_serialization_failure_does_not_leave_a_partial_report(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / 'input.json'
+            source.write_text('{}', encoding='utf-8')
+            report = Path(temp) / 'report.json'
+            argv = ['income_lab.py', 'select', '--input', str(source), '--output', str(report)]
+            with patch('income_lab.select_trades', return_value={'invalid': object()}):
+                with patch('sys.argv', argv), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(), 2)
+            self.assertFalse(report.exists())
+
     def test_existing_report_refused_before_any_data_read_or_fit(self):
         with tempfile.TemporaryDirectory() as temp:
             report = Path(temp)/'report.json'

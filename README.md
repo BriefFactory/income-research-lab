@@ -36,6 +36,9 @@ Outputs are created exclusively: an existing output is never overwritten. Exit 0
 means a report was written, exit 2 means invalid inputs, refused output overwrite or
 an unsuccessful solver. All reports bind input/code SHA256. The environment is
 isolated from the trading projects. `requirements.txt` pins its installed packages.
+Input JSON requires an object, unique keys, and finite numbers. Reports are
+serialized before the output file is opened, so a serialization error leaves
+the destination available for a corrected run.
 
 ## 1. Trade selection: chronological supervised learning
 
